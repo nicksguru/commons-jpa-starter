@@ -12,10 +12,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldNameConstants;
 import lombok.experimental.SuperBuilder;
@@ -33,8 +33,10 @@ import java.util.function.Supplier;
 @Entity
 @Table(name = "weighted_test")
 @NoArgsConstructor
-@Data
-@EqualsAndHashCode(callSuper = true)
+//
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString(callSuper = true)
 @FieldNameConstants
 @SuperBuilder
@@ -58,6 +60,7 @@ public class WeightedTestEntity extends FullTextSearchAwareEntity<String> {
 
     @Id
     @Getter(onMethod_ = @Override)
+    @EqualsAndHashCode.Include
     private String id;
 
     private String name;

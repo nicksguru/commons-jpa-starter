@@ -8,10 +8,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.annotation.Nonnull;
 import jakarta.persistence.Transient;
 import lombok.AccessLevel;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldNameConstants;
 import lombok.experimental.SuperBuilder;
@@ -21,26 +21,31 @@ import java.util.List;
 import java.util.function.Supplier;
 
 @NoArgsConstructor
-@Data
+@Getter
+@Setter
 @ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 // for entity graphs
 @FieldNameConstants
 @SuperBuilder
 public class TestEntity extends FullTextSearchAwareEntity<String> {
 
     @Getter(onMethod_ = @Override)
+    @EqualsAndHashCode.Include
     private String id;
+
     private String name;
     private String field1;
     private String field2;
     private String field3;
+
     @Getter(value = AccessLevel.PROTECTED, onMethod_ = @Override)
     @JsonIgnore
     @ToString.Exclude
     @Transient
     private final Collection<Supplier<String>> fullTextSearchDataSuppliers = List.of(
             this::getField1, this::getField2, this::getField3);
+
     @ToString.Exclude
     private String fullTextSearchData;
 
