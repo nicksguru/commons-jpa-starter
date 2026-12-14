@@ -12,7 +12,6 @@ import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Transient;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -78,9 +77,9 @@ import static guru.nicks.commons.validation.dsl.ValiDsl.checkNotNull;
 @NoArgsConstructor
 @Getter
 @Setter
+// WARNING: associations may not be available; bidirectional ones may cause infinite recursion
 @ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-// for entity graphs
+// for fetch graphs
 @FieldNameConstants
 @SuperBuilder
 @Slf4j

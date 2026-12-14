@@ -43,18 +43,20 @@ import java.util.function.Consumer;
  * incorrectly with Hibernate 6 - see comments on individual properties for details).
  * <p>
  * NOTE: this class has {@link ToString @ToString} which is not recommended (it unrolls JPA relationship graphs), but
- * is commonly used for debugging, therefore retained as a common default. It also has
- * {@link EqualsAndHashCode @EqualsAndHashCode} with 'onlyExplicitlyIncluded=true', which suggests
- * that subclasses should only annotate the primary key as {@link EqualsAndHashCode.Include @EqualsAndHashCode.Include},
+ * is commonly used for debugging, therefore retained as a common default. It has <b>no</b>
+ * {@link EqualsAndHashCode @EqualsAndHashCode} - subclasses are supposed to wire in their primary key only.
+ * <p>
+ * WARNING: manually setting the primary key prevents Spring Data from setting
+ * {@link #getCreatedDate()}/{@link #getCreatedBy()}.
  */
 @MappedSuperclass
 //
 @NoArgsConstructor
 @Getter
 @Setter
+// WARNING: associations may not be available; bidirectional ones may cause infinite recursion
 @ToString
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-// for entity graphs
+// for fetch graphs
 @FieldNameConstants
 @SuperBuilder
 @SuppressWarnings("java:S119") // allow non-single-letter type names in generics
