@@ -44,6 +44,12 @@ Feature: EnhancedJpaSearchRepositoryFragment functionality
     When a JSON contains predicate is created for property "metadata" and value "re\"d; DROP TABLE x; --"
     And the malicious double quote should be escaped so it cannot terminate the SQL string literal
 
+  Scenario: createJsonContainsPredicate escapes single quotes to prevent SQL injection
+    When a JSON contains predicate is created for property "metadata" and value "o'brien"
+    Then the predicate should reference JSON_CONTAINS on "metadata" with the JSON-quoted value "o''brien"
+    When a JSON contains predicate is created for property "metadata" and value "x' || (SELECT 1) || '"
+    Then the malicious single quote should be escaped so it cannot terminate the SQL string literal
+
   Scenario: createJsonContainsPredicate rejects an invalid property name
     When a JSON contains predicate is created for property "meta;data" and value "red"
     Then IllegalArgumentException should be the root cause of the failure
@@ -53,6 +59,11 @@ Feature: EnhancedJpaSearchRepositoryFragment functionality
     When documents are searched with a full-text search for "alpa"
     Then the page content names should be "Alpha red document"
     And the total elements should be 1
+
+  Scenario: Full-text search safely escapes an SQL injection payload in the query text
+    Given the default documents exist
+    When documents are searched with a full-text search for "alpa' || (SELECT 1) || '"
+    Then the total elements should be 1
 
   # the weighted-tsvector entity stores 'chunk':positionWeight data - ts_rank's default weights (A = 1.0, B = 0.4)
   # make the document where the search ngram is a PREFIX ngram ('amp' of 'ampere') outrank the one where it is an

@@ -153,7 +153,7 @@ public class EnhancedJpaSearchRepositoryFragmentImpl<T extends Persistable<ID>,
     @Override
     public Page<T> findByFilter(F filter, Supplier<String> fullTextSearchSupplier, Pageable pageable,
             EntityPathBase<T> queryDslEntity, Supplier<EntityGraph<T>> entityGraphSupplier) {
-        log.info("Finding [{}]: filter {} / pagination {}", getEntityClass().getName(), filter, pageable);
+        log.debug("Finding [{}]: filter {} / pagination {}", getEntityClass().getName(), filter, pageable);
 
         var searchQuery = new JPAQuery<T>(getEntityManager())
                 .select(queryDslEntity)
@@ -189,7 +189,7 @@ public class EnhancedJpaSearchRepositoryFragmentImpl<T extends Persistable<ID>,
         }
 
         String fieldValueAsJson;
-        // convert value to a JSON string, which also makes it SQL-secure
+        // JSON escaping does NOT escape single quotes, therefore they are escaped separately below
         try {
             fieldValueAsJson = objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException e) {
@@ -199,7 +199,7 @@ public class EnhancedJpaSearchRepositoryFragmentImpl<T extends Persistable<ID>,
         // WARNING: don't pass '{0}' to booleanTemplate(), rather embed the value, or the query generated will have
         // invalid positional argument indexes (seems their bug)
         String sql = String.format(Locale.US, getSqlDialect().getJsonContainsTemplate(),
-                propertyName, fieldValueAsJson);
+                propertyName, escapeSqlLiteral(fieldValueAsJson));
         return Expressions.booleanTemplate(sql);
     }
 
@@ -329,7 +329,9 @@ public class EnhancedJpaSearchRepositoryFragmentImpl<T extends Persistable<ID>,
         }
 
         SequencedSet<String> chunks = FullTextSearchUtils.createFtsChunks(fts, getNgramUtilsConfig());
-        String q = getSqlDialect().createLenientFullTextSearchCondition(chunks);
+        // the tokenizer strips punctuation (incl. quotes), but SQL safety must not depend on that invariant -
+        // escape the final condition anyway
+        String q = escapeSqlLiteral(getSqlDialect().createLenientFullTextSearchCondition(chunks));
 
         // WARNING: don't pass '{0}' to booleanTemplate(), rather embed the value, or the query generated will have
         // invalid positional argument indexes (seems their bug)
@@ -407,6 +409,18 @@ public class EnhancedJpaSearchRepositoryFragmentImpl<T extends Persistable<ID>,
     private String getIdAttributeName() {
         EntityType<T> entityType = getEntityManager().getMetamodel().entity(getEntityClass());
         return entityType.getId(entityType.getIdType().getJavaType()).getName();
+    }
+
+    /**
+     * Doubles single quotes so the given text can be safely embedded into an SQL string literal: an unescaped quote
+     * (e.g. in a search value like {@code x' || (SELECT 1) || '}) would terminate the literal and let the rest be
+     * interpreted as SQL.
+     *
+     * @param s text to escape
+     * @return escaped text
+     */
+    private static String escapeSqlLiteral(String s) {
+        return s.replace("'", "''");
     }
 
 }

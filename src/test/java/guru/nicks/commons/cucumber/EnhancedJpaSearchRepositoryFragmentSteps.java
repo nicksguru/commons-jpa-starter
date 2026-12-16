@@ -391,6 +391,19 @@ public class EnhancedJpaSearchRepositoryFragmentSteps {
     }
 
     /**
+     * Verifies that the attacker's single quote is SQL-escaped (doubled) and cannot terminate the SQL string literal
+     * early.
+     */
+    @Then("the malicious single quote should be escaped so it cannot terminate the SQL string literal")
+    public void theMaliciousSingleQuoteShouldBeEscaped() {
+        assertThat(jsonPredicate.toString())
+                // every quote in the payload must be doubled
+                .contains("x'' || (SELECT 1) || ''")
+                // the raw, unescaped payload form must be gone
+                .doesNotContain("x' || (SELECT 1) || '");
+    }
+
+    /**
      * Verifies that an invalid property name is rejected with IllegalArgumentException as the root cause (the
      * repository proxy wraps it into InvalidDataAccessApiUsageException).
      */

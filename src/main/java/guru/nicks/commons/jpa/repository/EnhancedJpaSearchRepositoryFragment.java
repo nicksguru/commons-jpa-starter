@@ -105,7 +105,8 @@ public interface EnhancedJpaSearchRepositoryFragment<T extends Persistable<ID>,
      * returning 0/1 must be created in each DB, for unification.
      *
      * @param propertyName property name (of type {@code jsonb} in Postgres); will be converted to column name
-     * @param value        value to search for - scalar or object; will be JSON-quoted to prevent SQL injection attacks
+     * @param value        value to search for - scalar or object; will be JSON-serialized, and single quotes in it
+     *                     will be SQL-escaped to prevent SQL injection attacks
      * @return boolean expression for QueryDSL
      * @throws IllegalArgumentException error encoding value as JSON
      */
